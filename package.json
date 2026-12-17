@@ -1,0 +1,9 @@
+{
+  "name": "comunidade-gooki",
+  "private": true,
+  "description": "PWA de beta fechado da Comunidade e Bem-Estar Gooki.",
+  "scripts": {
+    "test": "node tests/verify.js",
+    "icons": "node scripts/generate-icons.js"
+  }
+}
