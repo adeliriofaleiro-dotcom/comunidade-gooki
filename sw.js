@@ -1,5 +1,5 @@
 /* Casca offline do beta. Aumente CACHE quando os arquivos do app mudarem. */
-const CACHE = 'gooki-shell-v3';
+const CACHE = 'gooki-shell-v4';
 const SHELL = [
   './',
   './index.html',

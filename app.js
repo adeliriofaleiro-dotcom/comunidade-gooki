@@ -29,22 +29,10 @@
     }
   }
 
-  function safeColor(color) {
-    return /^#[0-9A-F]{6}$/i.test(color) ? color : '#3A2412';
-  }
-
-  function artClass(recipe, index) {
-    if (recipe.category === 'paes') return 'art-green';
-    if (recipe.category === 'lanches') return 'art-yellow';
-    return index % 2 === 0 ? 'art-orange' : 'art-yellow';
-  }
-
   function artSvg() {
     return '<svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">' +
-      '<circle cx="60" cy="40" r="22" fill="#FFFBF6"></circle>' +
-      '<circle cx="48" cy="42" r="7" fill="#F58444"></circle>' +
-      '<circle cx="60" cy="46" r="7" fill="#F2B140"></circle>' +
-      '<circle cx="72" cy="42" r="7" fill="#ABC743"></circle>' +
+      '<path d="M30 36h60c0 14-12 24-30 24S30 50 30 36z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>' +
+      '<path d="M42 36c1-7 5.5-11 18-11s17 4 18 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>' +
       '</svg>';
   }
 
@@ -59,15 +47,19 @@
     return on ? ' is-priority' : '';
   }
 
-  function ringSvg(score, color) {
+  function ringSvg(score) {
     const radius = 15.5;
     const circ = 2 * Math.PI * radius;
-    const pct = Math.max(0, Math.min(5, score)) / 5;
+    const value = Math.max(0, Math.min(5, score));
+    const pct = value / 5;
     const dash = (pct * circ).toFixed(2);
     const gap = circ.toFixed(2);
+    const progress = value > 0
+      ? '<circle cx="21" cy="21" r="15.5" fill="none" stroke="#ABC743" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + dash + ' ' + gap + '" transform="rotate(-90 21 21)"></circle>'
+      : '';
     return '<svg class="ring" viewBox="0 0 42 42" aria-hidden="true" focusable="false">' +
-      '<circle cx="21" cy="21" r="15.5" fill="none" stroke="#3A2412" stroke-opacity="0.15" stroke-width="3.5"></circle>' +
-      '<circle cx="21" cy="21" r="15.5" fill="none" stroke="' + safeColor(color) + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="' + dash + ' ' + gap + '" transform="rotate(-90 21 21)"></circle>' +
+      '<circle cx="21" cy="21" r="15.5" fill="none" stroke="#3A2412" stroke-opacity="0.12" stroke-width="3.5"></circle>' +
+      progress +
       '</svg>';
   }
 
@@ -76,7 +68,7 @@
       const score = checkin.scores[dim.id];
       const caption = score ? score + ' de 5' : 'ainda não';
       return '<span class="ring-wrap">' +
-        ringSvg(score || 0, dim.color) +
+        ringSvg(score || 0) +
         '<span class="ring-label">' + escapeHtml(dim.short) + '</span>' +
         '<span class="ring-caption">' + escapeHtml(caption) + '</span>' +
         '</span>';
@@ -139,7 +131,7 @@
 
   function renderHomeCheckin(model) {
     const pulse = state.tab === 'inicio' && logic.shouldPulse('inicio', 'checkin', model.priorities);
-    const surface = pulse ? 'card-green' : 'plain-card';
+    const surface = pulse ? 'card-orange' : 'plain-card';
     const text = model.checkin.completed
       ? 'Semana guardada. Toque se quiser ajustar.'
       : 'Alimentação leve, energia, descanso e movimento.';
@@ -190,11 +182,11 @@
       const on = state.filter === filter.id;
       return '<button type="button" class="filter" data-action="filter" data-filter="' + escapeHtml(filter.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + escapeHtml(filter.label) + '</button>';
     }).join('');
-    const cards = model.recipes.map(function (recipe, index) {
+    const cards = model.recipes.map(function (recipe) {
       const fav = model.favorites[recipe.id] === true;
       return '<article class="recipe">' +
         '<button type="button" class="recipe-open" data-action="open-recipe" data-id="' + escapeHtml(recipe.id) + '">' +
-          '<span class="art ' + artClass(recipe, index) + '">' + artSvg() + '</span>' +
+          '<span class="art">' + artSvg() + '</span>' +
           '<span class="recipe-copy"><span class="card-title">' + escapeHtml(recipe.title) + '</span><span class="card-text">' + escapeHtml(recipe.summary) + '</span></span>' +
         '</button>' +
         favoriteButton(recipe, fav) +
