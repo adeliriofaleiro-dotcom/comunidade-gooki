@@ -124,7 +124,9 @@ const PALETTE = [
   { name: 'yellow', r: 242, g: 177, b: 64 },
   { name: 'green', r: 171, g: 199, b: 67 },
   { name: 'cream', r: 255, g: 251, b: 246 },
+  { name: 'sand', r: 246, g: 241, b: 234 },
   { name: 'brown', r: 58, g: 36, b: 18 },
+  { name: 'muted', r: 122, g: 90, b: 60 },
   { name: 'white', r: 255, g: 255, b: 255 }
 ];
 
@@ -474,8 +476,11 @@ test('contraste e tamanho mínimo da fonte', function () {
   assert.equal(vars['--yellow'].toUpperCase(), '#F2B140');
   assert.equal(vars['--green'].toUpperCase(), '#ABC743');
   assert.equal(vars['--cream'].toUpperCase(), '#FFFBF6');
+  assert.equal(vars['--sand'].toUpperCase(), '#F6F1EA');
   assert.equal(vars['--ink'].toUpperCase(), '#3A2412');
+  assert.equal(vars['--muted'].toUpperCase(), '#7A5A3C');
   assert.equal(vars['--paper'].toUpperCase(), '#FFFFFF');
+  assert.equal(vars['--line'].replace(/\s+/g, ''), 'rgba(58,36,18,0.08)');
   const colorProps = new Set([
     'color', 'background', 'background-color', 'border', 'border-color', 'border-top', 'border-right',
     'border-bottom', 'border-left', 'border-left-color', 'outline', 'outline-color',
@@ -509,7 +514,7 @@ test('contraste e tamanho mínimo da fonte', function () {
       return;
     }
     if (bg.transparent) {
-      assert.equal(fg && fg.name === 'brown', true, block.selector);
+      assert.equal(fg && (fg.name === 'brown' || fg.name === 'muted'), true, block.selector);
       return;
     }
     if (bg.alpha < 1) {
@@ -517,8 +522,17 @@ test('contraste e tamanho mínimo da fonte', function () {
       assert.equal(!fg || fg.name !== 'white', true, block.selector);
       return;
     }
+    const neutral = bg.name === 'cream' || bg.name === 'white' || bg.name === 'sand';
     if (bg.name === 'brown') assert.equal(fg && fg.name, 'white', block.selector);
+    else if (neutral) assert.equal(fg && (fg.name === 'brown' || fg.name === 'muted'), true, block.selector + ' sobre ' + bg.name);
     else assert.equal(fg && fg.name, 'brown', block.selector + ' sobre ' + bg.name);
+  });
+  blocks.forEach(function (block) {
+    declarations(block.body).forEach(function (decl) {
+      if (decl.prop !== 'font-weight') return;
+      assert.equal(/^[78]00$/.test(decl.value), false, block.selector + ' ' + decl.value);
+      if (decl.value === '600') assert.equal(block.selector, 'h1', block.selector);
+    });
   });
   assert.match(css, /html\s*\{[^}]*font-size:\s*16px/);
   const sizes = css.match(/font-size\s*:\s*[^;]+/gi) || [];
