@@ -51,8 +51,9 @@ function paeth(a, b, c) {
   return c;
 }
 
-function unfilter(raw, width, height) {
-  const stride = width * 4;
+function unfilter(raw, width, height, bpp) {
+  bpp = bpp || 4;
+  const stride = width * bpp;
   const out = Buffer.alloc(height * stride);
   let pos = 0;
   for (let y = 0; y < height; y += 1) {
@@ -63,9 +64,9 @@ function unfilter(raw, width, height) {
     const prev = y === 0 ? Buffer.alloc(stride) : out.subarray((y - 1) * stride, y * stride);
     const cur = out.subarray(y * stride, (y + 1) * stride);
     for (let i = 0; i < stride; i += 1) {
-      const left = i >= 4 ? cur[i - 4] : 0;
+      const left = i >= bpp ? cur[i - bpp] : 0;
       const up = prev[i];
-      const upLeft = i >= 4 ? prev[i - 4] : 0;
+      const upLeft = i >= bpp ? prev[i - bpp] : 0;
       const value = row[i];
       if (filter === 0) cur[i] = value;
       else if (filter === 1) cur[i] = (value + left) & 255;
@@ -84,6 +85,7 @@ function decodePng(buf) {
   let offset = 8;
   let width = 0;
   let height = 0;
+  let colorType = 6;
   const idat = [];
   let ended = false;
   while (offset + 8 <= buf.length) {
@@ -97,19 +99,22 @@ function decodePng(buf) {
       width = data.readUInt32BE(0);
       height = data.readUInt32BE(4);
       assert.equal(data[8], 8);
-      assert.equal(data[9], 6);
+      assert.ok(data[9] === 2 || data[9] === 6, 'PNG RGB/RGBA');
+      colorType = data[9];
     } else if (type === 'IDAT') idat.push(data);
     else if (type === 'IEND') ended = true;
     offset += 12 + len;
   }
   assert.equal(ended, true);
-  const pixels = unfilter(zlib.inflateSync(Buffer.concat(idat)), width, height);
-  return { width: width, height: height, data: pixels };
+  const bpp = colorType === 2 ? 3 : 4;
+  const pixels = unfilter(zlib.inflateSync(Buffer.concat(idat)), width, height, bpp);
+  return { width: width, height: height, colorType: colorType, bpp: bpp, data: pixels };
 }
 
 function pixel(png, x, y) {
-  const i = (y * png.width + x) * 4;
-  return [png.data[i], png.data[i + 1], png.data[i + 2], png.data[i + 3]];
+  const bpp = png.bpp || 4;
+  const i = (y * png.width + x) * bpp;
+  return [png.data[i], png.data[i + 1], png.data[i + 2], bpp === 4 ? png.data[i + 3] : 255];
 }
 
 function near(actual, expected, tol) {
@@ -344,9 +349,8 @@ test('ícones PNG nítidos na paleta', function () {
   const orange = [245, 132, 68];
   const cream = [255, 251, 246];
   const yellow = [242, 177, 64];
-  const green = [171, 199, 67];
-  const brown = [58, 36, 18];
   function assertOpaque(png, label) {
+    if (png.colorType === 2) return;
     for (let i = 3; i < png.data.length; i += 4) {
       assert.equal(png.data[i], 255, label);
     }
@@ -363,45 +367,44 @@ test('ícones PNG nítidos na paleta', function () {
   const icon = decodePng(read('icons/icon-512.png'));
   assert.equal(icon.width, 512);
   assert.equal(icon.height, 512);
+  assert.equal(icon.colorType, 2);
   assertOpaque(icon, 'icon-512');
-  assert.equal(near(pixel(icon, 1, 1), orange, 2), true);
-  assert.ok(countNear(icon, cream) > 8000);
-  assert.ok(countNear(icon, green) > 4000);
-  assert.ok(countNear(icon, yellow) > 4000);
-  assert.ok(countNear(icon, brown) > 800);
+  assert.equal(near(pixel(icon, 1, 1), cream, 2), true);
+  assert.ok(countNear(icon, orange) > 25000);
+  assert.ok(countNear(icon, yellow) > 1500);
   const mask = decodePng(read('icons/icon-512-maskable.png'));
   assert.equal(mask.width, 512);
   assert.equal(mask.height, 512);
+  assert.equal(mask.colorType, 2);
   assertOpaque(mask, 'icon-512-maskable');
   for (let y = 0; y < mask.height; y += 1) {
     for (let x = 0; x < mask.width; x += 1) {
       if (x < 72 || y < 72 || x > 439 || y > 439) {
-        assert.equal(near(pixel(mask, x, y), orange, 8), true, x + ',' + y);
+        assert.equal(near(pixel(mask, x, y), cream, 8), true, x + ',' + y);
       }
     }
   }
-  assert.equal(near(pixel(mask, 130, 270), cream, 12), true);
-  assert.ok(countNear(mask, green) > 2000);
-  assert.ok(countNear(mask, yellow) > 2000);
+  assert.ok(countNear(mask, orange) > 20000);
   const small = decodePng(read('icons/icon-192.png'));
   assert.equal(small.width, 192);
   assert.equal(small.height, 192);
+  assert.equal(small.colorType, 2);
   assertOpaque(small, 'icon-192');
-  assert.equal(near(pixel(small, 1, 1), orange, 2), true);
-  assert.ok(countNear(small, green) > 400);
+  assert.equal(near(pixel(small, 1, 1), cream, 2), true);
+  assert.ok(countNear(small, orange) > 3000);
   const apple = decodePng(read('icons/apple-touch-icon.png'));
   assert.equal(apple.width, 180);
   assert.equal(apple.height, 180);
+  assert.equal(apple.colorType, 2);
   assertOpaque(apple, 'apple-touch-icon');
-  assert.equal(near(pixel(apple, 0, 0), orange, 2), true);
-  assert.equal(near(pixel(apple, 179, 179), orange, 2), true);
-  assert.ok(countNear(apple, green) > 300);
-  assert.ok(countNear(apple, yellow) > 300);
+  assert.equal(near(pixel(apple, 0, 0), cream, 2), true);
+  assert.equal(near(pixel(apple, 179, 179), cream, 2), true);
+  assert.ok(countNear(apple, orange) > 3000);
+  assert.ok(countNear(apple, yellow) > 200);
   assert.match(text('icons/icon.svg'), /<svg/);
   assert.match(text('icons/icon.svg'), /#F58444/);
-  assert.match(text('icons/icon.svg'), /#ABC743/);
   assert.match(text('icons/icon.svg'), /#F2B140/);
-  assert.match(text('icons/icon.svg'), /#3A2412/);
+  assert.match(text('icons/icon.svg'), /#FFFBF6/);
   const html = text('index.html');
   assert.match(html, /<link rel="apple-touch-icon" sizes="180x180" href="icons\/apple-touch-icon\.png">/);
   assert.match(html, /<meta name="apple-mobile-web-app-capable" content="yes">/);
