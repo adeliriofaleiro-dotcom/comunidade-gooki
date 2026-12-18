@@ -128,11 +128,30 @@ const PALETTE = [
   { name: 'orange', r: 245, g: 132, b: 68 },
   { name: 'yellow', r: 242, g: 177, b: 64 },
   { name: 'green', r: 171, g: 199, b: 67 },
-  { name: 'cream', r: 255, g: 251, b: 246 },
-  { name: 'sand', r: 246, g: 241, b: 234 },
+  { name: 'cream', r: 245, g: 237, b: 226 },
+  { name: 'sand', r: 237, g: 226, b: 211 },
   { name: 'brown', r: 58, g: 36, b: 18 },
-  { name: 'muted', r: 122, g: 90, b: 60 },
-  { name: 'white', r: 255, g: 255, b: 255 }
+  { name: 'muted', r: 110, g: 79, b: 52 },
+  { name: 'white', r: 255, g: 253, b: 249 },
+  { name: 'red', r: 184, g: 56, b: 43 },
+  { name: 'red-bg', r: 253, g: 242, b: 240 },
+  { name: 'red-bd', r: 232, g: 180, b: 173 },
+  { name: 'red-badge', r: 253, g: 232, b: 229 },
+  { name: 'amber', r: 154, g: 107, b: 0 },
+  { name: 'amber-dot', r: 229, g: 161, b: 0 },
+  { name: 'amber-bg', r: 254, g: 248, b: 231 },
+  { name: 'amber-bd', r: 232, g: 206, b: 130 },
+  { name: 'amber-badge', r: 253, g: 241, b: 204 },
+  { name: 'green-ink', r: 62, g: 107, b: 18 },
+  { name: 'green-dot', r: 94, g: 154, b: 34 },
+  { name: 'green-bg', r: 242, g: 248, b: 234 },
+  { name: 'green-bd', r: 194, g: 217, b: 155 },
+  { name: 'green-badge', r: 230, g: 243, b: 212 },
+  { name: 'blue', r: 31, g: 91, b: 140 },
+  { name: 'blue-dot', r: 47, g: 120, b: 181 },
+  { name: 'blue-bg', r: 239, g: 245, b: 251 },
+  { name: 'blue-bd', r: 189, g: 211, b: 234 },
+  { name: 'blue-badge', r: 225, g: 238, b: 250 }
 ];
 
 function hexToRgb(hex) {
@@ -300,7 +319,7 @@ test('manifesto instalável', function () {
   assert.equal(manifest.name, 'Comunidade Gooki');
   assert.equal(manifest.short_name, 'Gooki');
   assert.equal(manifest.display, 'standalone');
-  assert.equal(manifest.background_color, '#FFFBF6');
+  assert.equal(manifest.background_color, '#F5EDE2');
   assert.equal(manifest.theme_color, '#F58444');
   assert.equal(manifest.start_url, './');
   assert.equal(manifest.scope, './');
@@ -478,12 +497,12 @@ test('contraste e tamanho mínimo da fonte', function () {
   assert.equal(vars['--orange'].toUpperCase(), '#F58444');
   assert.equal(vars['--yellow'].toUpperCase(), '#F2B140');
   assert.equal(vars['--green'].toUpperCase(), '#ABC743');
-  assert.equal(vars['--cream'].toUpperCase(), '#FFFBF6');
-  assert.equal(vars['--sand'].toUpperCase(), '#F6F1EA');
+  assert.equal(vars['--cream'].toUpperCase(), '#F5EDE2');
+  assert.equal(vars['--sand'].toUpperCase(), '#EDE2D3');
   assert.equal(vars['--ink'].toUpperCase(), '#3A2412');
-  assert.equal(vars['--muted'].toUpperCase(), '#7A5A3C');
-  assert.equal(vars['--paper'].toUpperCase(), '#FFFFFF');
-  assert.equal(vars['--line'].replace(/\s+/g, ''), 'rgba(58,36,18,0.08)');
+  assert.equal(vars['--muted'].toUpperCase(), '#6E4F34');
+  assert.equal(vars['--paper'].toUpperCase(), '#FFFDF9');
+  assert.equal(vars['--line'].replace(/\s+/g, ''), 'rgba(58,36,18,0.10)');
   const colorProps = new Set([
     'color', 'background', 'background-color', 'border', 'border-color', 'border-top', 'border-right',
     'border-bottom', 'border-left', 'border-left-color', 'outline', 'outline-color',
@@ -526,8 +545,10 @@ test('contraste e tamanho mínimo da fonte', function () {
       return;
     }
     const neutral = bg.name === 'cream' || bg.name === 'white' || bg.name === 'sand';
+    const tinted = bg.name.endsWith('-bg') || bg.name.endsWith('-badge');
+    const darkFg = fg && (fg.name === 'brown' || fg.name === 'muted' || fg.name === 'red' || fg.name === 'amber' || fg.name === 'green-ink' || fg.name === 'blue');
     if (bg.name === 'brown') assert.equal(fg && fg.name, 'white', block.selector);
-    else if (neutral) assert.equal(fg && (fg.name === 'brown' || fg.name === 'muted'), true, block.selector + ' sobre ' + bg.name);
+    else if (neutral || tinted) assert.equal(darkFg, true, block.selector + ' sobre ' + bg.name);
     else assert.equal(fg && fg.name, 'brown', block.selector + ' sobre ' + bg.name);
   });
   blocks.forEach(function (block) {

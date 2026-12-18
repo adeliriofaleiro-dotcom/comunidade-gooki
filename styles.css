@@ -2,13 +2,32 @@
   --orange: #F58444;
   --yellow: #F2B140;
   --green: #ABC743;
-  --cream: #FFFBF6;
-  --sand: #F6F1EA;
+  --cream: #F5EDE2;
+  --sand: #EDE2D3;
   --ink: #3A2412;
-  --muted: #7A5A3C;
-  --paper: #FFFFFF;
-  --line: rgba(58, 36, 18, 0.08);
+  --muted: #6E4F34;
+  --paper: #FFFDF9;
+  --line: rgba(58, 36, 18, 0.10);
   --scrim: rgba(58, 36, 18, 0.46);
+  --red: #B8382B;
+  --red-bg: #FDF2F0;
+  --red-bd: #E8B4AD;
+  --red-badge: #FDE8E5;
+  --amber: #9A6B00;
+  --amber-dot: #E5A100;
+  --amber-bg: #FEF8E7;
+  --amber-bd: #E8CE82;
+  --amber-badge: #FDF1CC;
+  --green-ink: #3E6B12;
+  --green-dot: #5E9A22;
+  --green-bg: #F2F8EA;
+  --green-bd: #C2D99B;
+  --green-badge: #E6F3D4;
+  --blue: #1F5B8C;
+  --blue-dot: #2F78B5;
+  --blue-bg: #EFF5FB;
+  --blue-bd: #BDD3EA;
+  --blue-badge: #E1EEFA;
 }
 
 *,
@@ -252,9 +271,9 @@ p {
 }
 
 .status-alert {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid var(--red-bd);
   border-radius: 0.8rem;
   padding: 0.55rem 0.7rem;
   margin: 0 0 0.75rem;
@@ -623,12 +642,12 @@ p {
 }
 
 .done-note {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  background: var(--green-bg);
+  color: var(--green-ink);
+  border: 1px solid var(--green-bd);
   border-radius: 0.9rem;
   padding: 0.7rem 0.85rem;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .actions {
@@ -671,8 +690,26 @@ p {
   border-radius: 999px;
   padding: 0.2rem 0.55rem;
   font-size: 0.875rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1.35;
+}
+
+.pill-green {
+  background: var(--green-badge);
+  color: var(--green-ink);
+  border-color: var(--green-bd);
+}
+
+.pill-yellow {
+  background: var(--amber-badge);
+  color: var(--amber);
+  border-color: var(--amber-bd);
+}
+
+.pill-quiet {
+  background: var(--blue-badge);
+  color: var(--blue);
+  border-color: var(--blue-bd);
 }
 
 .taglist,
@@ -879,7 +916,7 @@ body.is-locked {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--amber-dot);
   color: var(--ink);
   margin-right: 0.45rem;
   vertical-align: middle;
@@ -889,11 +926,11 @@ body.is-locked {
 @keyframes gooki-led {
   0%, 100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(245, 132, 68, 0.48);
+    box-shadow: 0 0 0 0 rgba(229, 161, 0, 0.48);
   }
   60% {
     opacity: 0.65;
-    box-shadow: 0 0 0 6px rgba(245, 132, 68, 0);
+    box-shadow: 0 0 0 6px rgba(229, 161, 0, 0);
   }
 }
 
